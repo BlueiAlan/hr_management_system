@@ -7,5 +7,6 @@ import lombok.EqualsAndHashCode;
 @Data
 public class PositionsQuery extends PageQuery{
     private String positionName;
+    private Integer orgId;
 
 }

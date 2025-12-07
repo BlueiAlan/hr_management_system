@@ -356,7 +356,8 @@ export default {
 
   created() {
     this.loadOrg1List()
-    this.loadPositionList()
+    // 不再在页面加载时加载所有职位
+    // this.loadPositionList()
   },
 
   methods: {
@@ -371,6 +372,7 @@ export default {
       }
     },
 
+/*
     async handleOrg1Change() {
       this.ruleForm.org2Id = null
       this.ruleForm.orgId = null
@@ -404,9 +406,72 @@ export default {
         }
       }
     },
+*/
+
+    async handleOrg1Change() {
+      this.ruleForm.org2Id = null
+      this.ruleForm.orgId = null
+      this.ruleForm.positionId = null // 清空职位选择
+      this.org2List = []
+      this.org3List = []
+      this.positionList = [] // 清空职位列表
+      if (this.ruleForm.org1Id) {
+        try {
+          const res = await getOrgList({ orgLevel: 2 })
+          if (res.data.code == 200) {
+            const allOrg2 = res.data.data
+            this.org2List = allOrg2.filter((org: any) => org.parentId === this.ruleForm.org1Id)
+          }
+        } catch (error) {
+          this.$message.error('获取二级机构列表失败')
+        }
+      }
+    },
+
+    async handleOrg2Change() {
+      this.ruleForm.orgId = null
+      this.ruleForm.positionId = null // 清空职位选择
+      this.org3List = []
+      this.positionList = [] // 清空职位列表
+      if (this.ruleForm.org2Id) {
+        try {
+          const res = await getOrgList({ orgLevel: 3 })
+          if (res.data.code == 200) {
+            const allOrg3 = res.data.data
+            this.org3List = allOrg3.filter((org: any) => org.parentId === this.ruleForm.org2Id)
+          }
+        } catch (error) {
+          this.$message.error('获取三级机构列表失败')
+        }
+      }
+    },
 
     handleOrg3Change() {
+      this.loadPositionListByOrg(); // 加载对应机构的职位列表
       this.loadSalaryStandards()
+    },
+
+/*    async loadPositionListByOrg() {
+      if (!this.ruleForm.orgId) {
+        this.positionList = [];
+        return;
+      }
+      try {
+        const res = await getPositionList({
+          pageNum: 1,
+          pageSize: 1000,
+          orgId: this.ruleForm.orgId
+        })
+        if (res.data.code == 200) {
+          this.positionList = res.data.data.records
+          // 如果当前选中的职位不在新加载的列表中，清空职位选择
+          if (this.ruleForm.positionId && !this.positionList.some(p => p.id === this.ruleForm.positionId)) {
+            this.ruleForm.positionId = null;
+          }
+        }
+      } catch (error) {
+        this.$message.error('获取职位列表失败')
+      }
     },
 
     async loadPositionList() {
@@ -414,6 +479,39 @@ export default {
         const res = await getPositionList({ pageNum: 1, pageSize: 1000 })
         if (res.data.code == 200) {
           this.positionList = res.data.data.records
+        }
+      } catch (error) {
+        this.$message.error('获取职位列表失败')
+      }
+    },*/
+    async loadPositionList() {
+      try {
+        const res = await getPositionList({ pageNum: 1, pageSize: 1000 })
+        if (res.data.code == 200) {
+          this.positionList = res.data.data.records
+        }
+      } catch (error) {
+        this.$message.error('获取职位列表失败')
+      }
+    },
+
+    async loadPositionListByOrg() {
+      if (!this.ruleForm.orgId) {
+        this.positionList = [];
+        return;
+      }
+      try {
+        const res = await getPositionList({
+          pageNum: 1,
+          pageSize: 1000,
+          orgId: this.ruleForm.orgId
+        })
+        if (res.data.code == 200) {
+          this.positionList = res.data.data.records
+          // 如果当前选中的职位不在新加载的列表中，清空职位选择
+          if (this.ruleForm.positionId && !this.positionList.some(p => p.id === this.ruleForm.positionId)) {
+            this.ruleForm.positionId = null;
+          }
         }
       } catch (error) {
         this.$message.error('获取职位列表失败')

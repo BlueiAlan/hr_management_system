@@ -56,10 +56,32 @@ public class PositionsServiceImpl extends ServiceImpl<PositionsMapper, Positions
      */
     @Override
     public PageDTO<PositionsVO> queryPage(PositionsQuery positionsQuery) {
+//        // 构建查询条件
+//        LambdaQueryWrapper<Positions> queryWrapper = new LambdaQueryWrapper<>();
+//        if (positionsQuery.getPositionName() != null) {
+//            queryWrapper.like(Positions::getPositionName, positionsQuery.getPositionName());
+//        }
+//        queryWrapper.eq(Positions::getIsDeleted, StatusConstant.NO_DELETED);
+//
+//        // 执行分页查询
+//        Page<Positions> p = positionsQuery.toMpPageSortByCreatedAtDesc();
+//        Page<Positions>  page = this.page(p, queryWrapper);
+//
+//        // 转换为VO列表并添加机构名称
+//        PageDTO<PositionsVO> pageDTO = PageDTO.of(page, PositionsVO.class);
+//        List<PositionsVO> positionsVOList = getFromOrgName(pageDTO.getRecords());
+//        // 设置分页信息
+//        pageDTO.setRecords(positionsVOList);
+//
+//        return pageDTO;
+
         // 构建查询条件
         LambdaQueryWrapper<Positions> queryWrapper = new LambdaQueryWrapper<>();
         if (positionsQuery.getPositionName() != null) {
             queryWrapper.like(Positions::getPositionName, positionsQuery.getPositionName());
+        }
+        if (positionsQuery.getOrgId() != null) {
+            queryWrapper.eq(Positions::getOrgId, positionsQuery.getOrgId());
         }
         queryWrapper.eq(Positions::getIsDeleted, StatusConstant.NO_DELETED);
 
